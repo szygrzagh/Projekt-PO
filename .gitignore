@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+
+# Testy i lintery
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Budowanie i paczki (PyInstaller / wheel)
+build/
+dist/
+
+# IDE (PyCharm / VS Code)
+.idea/
+.vscode/
+
+# Narzędzia lokalne / AI
+.claude/
+claude_zasady_projektu.md
+
+# Dane wrażliwe i zmienne środowiskowe
+.env
+.env.*
+
+# Systemowe
+Thumbs.db
+.DS_Store
