@@ -13,3 +13,5 @@ Projekt w trakcie tworzenia.
 | `tests/test_version.py` | Claude | wygenerowany test kontrolny; weryfikacja uruchomieniem w CI |
 | `.github/workflows/ci.yml` | Claude | wygenerowany workflow GitHub Actions; weryfikacja przebiegiem w zakładce Actions |
 | `README.md` | Claude | wygenerowany stub i tabela rejestru, uzupełnione ręcznie |
+| `src/backtester/exceptions.py` | Claude | wygenerowana hierarchia wyjątków; przeczytano, weryfikacja testami w CI |
+| `tests/test_exceptions.py` | Claude | wygenerowane testy wyjątków; weryfikacja uruchomieniem w CI |
