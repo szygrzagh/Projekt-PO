@@ -15,3 +15,5 @@ Projekt w trakcie tworzenia.
 | `README.md` | Claude | wygenerowany stub i tabela rejestru, uzupełnione ręcznie |
 | `src/backtester/exceptions.py` | Claude | wygenerowana hierarchia wyjątków; przeczytano, weryfikacja testami w CI |
 | `tests/test_exceptions.py` | Claude | wygenerowane testy wyjątków; weryfikacja uruchomieniem w CI |
+| `src/backtester/data/candle.py` | Claude | konsultacja struktury klasy Candle i walidacji; weryfikacja testami w CI |
+| `tests/test_candle.py` | Claude | konsultacja przypadków testowych (brzegowe i błędne dane); weryfikacja w CI |
