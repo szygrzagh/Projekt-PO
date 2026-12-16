@@ -5,12 +5,20 @@ from backtester.exceptions import (
     CorruptedMarketDataException,
     InsufficientFundsException,
     InvalidOrderPriceException,
+    InvalidOrderQuantityException,
+    InvalidParameterException,
 )
 
 
 @pytest.mark.parametrize(
     "exc",
-    [CorruptedMarketDataException, InvalidOrderPriceException, InsufficientFundsException],
+    [
+        CorruptedMarketDataException,
+        InvalidOrderPriceException,
+        InsufficientFundsException,
+        InvalidOrderQuantityException,
+        InvalidParameterException,
+    ],
 )
 def test_all_custom_exceptions_share_base(exc):
     assert issubclass(exc, BacktesterError)

@@ -19,3 +19,10 @@ class InvalidOrderPriceException(BacktesterError):
 
 class InsufficientFundsException(BacktesterError):
     """Brak wystarczających środków lub depozytu zabezpieczającego."""
+
+class InvalidOrderQuantityException(BacktesterError):
+    """Ilość w zleceniu lub transakcji jest niepoprawna (np. zero albo ujemna)."""
+
+
+class InvalidParameterException(BacktesterError):
+    """Niepoprawny parametr konfiguracji (np. okres EMA, prowizja, kapitał)."""
