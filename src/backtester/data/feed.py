@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, TextIO
 
 from backtester.data.candle import Candle
 from backtester.exceptions import CorruptedMarketDataException
@@ -33,29 +33,48 @@ class CsvDataFeed(DataFeed):
 
     def __iter__(self) -> Iterator[Candle]:
         try:
-            handle = self._path.open(newline="", encoding="utf-8")
+            # utf-8-sig czyta zwykłe UTF-8 oraz pliki z BOM zapisane w Excelu
+            handle = self._path.open(newline="", encoding="utf-8-sig")
         except FileNotFoundError as exc:
             raise CorruptedMarketDataException(
                 f"Nie znaleziono pliku z danymi: {self._path}"
             ) from exc
+        except OSError as exc:  # np. ścieżka do folderu albo brak uprawnień
+            raise CorruptedMarketDataException(
+                f"Nie można otworzyć pliku z danymi: {self._path}"
+            ) from exc
 
         with handle:
-            reader = csv.DictReader(handle)
-            missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
-            if missing:
+            try:
+                yield from self._read_candles(handle)
+            except UnicodeDecodeError as exc:
                 raise CorruptedMarketDataException(
-                    f"Brak wymaganych kolumn: {', '.join(missing)}"
-                )
+                    f"Plik nie jest zapisany w UTF-8: {self._path}"
+                ) from exc
 
-            previous: datetime | None = None
-            for line_no, row in enumerate(reader, start=2):  # linia 1 to nagłówek
-                candle = self._parse_row(row, line_no)
-                if previous is not None and candle.timestamp <= previous:
+    def _read_candles(self, handle: TextIO) -> Iterator[Candle]:
+        reader = csv.DictReader(handle)
+        missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise CorruptedMarketDataException(
+                f"Brak wymaganych kolumn: {', '.join(missing)}"
+            )
+
+        previous: datetime | None = None
+        for line_no, row in enumerate(reader, start=2):  # linia 1 to nagłówek
+            candle = self._parse_row(row, line_no)
+            if previous is not None:
+                # Python nie umie porównać daty ze strefą z datą bez strefy
+                if (candle.timestamp.tzinfo is None) != (previous.tzinfo is None):
+                    raise CorruptedMarketDataException(
+                        f"Linia {line_no}: pomieszane daty ze strefą czasową i bez strefy"
+                    )
+                if candle.timestamp <= previous:
                     raise CorruptedMarketDataException(
                         f"Linia {line_no}: znaczniki czasu nie rosną chronologicznie"
                     )
-                previous = candle.timestamp
-                yield candle
+            previous = candle.timestamp
+            yield candle
 
     @staticmethod
     def _parse_row(row: dict[str, str], line_no: int) -> Candle:

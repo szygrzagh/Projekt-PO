@@ -25,6 +25,10 @@ class Candle:
 
     def __post_init__(self) -> None:
         prices = (self.open, self.high, self.low, self.close)
+        if not all(v.is_finite() for v in (*prices, self.volume)):
+            raise CorruptedMarketDataException(
+                f"Ceny i wolumen muszą być liczbami skończonymi: {self.timestamp}"
+            )
         if any(p <= 0 for p in prices):
             raise CorruptedMarketDataException(
                 f"Ceny muszą być dodatnie: {self.timestamp}"

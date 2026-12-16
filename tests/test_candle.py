@@ -49,3 +49,10 @@ def test_high_below_close_rejected():
 def test_low_above_open_rejected():
     with pytest.raises(CorruptedMarketDataException):
         make(low="101", open="100")
+
+
+@pytest.mark.parametrize("field", ["open", "high", "low", "close", "volume"])
+@pytest.mark.parametrize("value", ["Infinity", "NaN"])
+def test_non_finite_value_rejected(field, value):
+    with pytest.raises(CorruptedMarketDataException, match="skończonymi"):
+        make(**{field: value})

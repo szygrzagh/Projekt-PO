@@ -74,3 +74,27 @@ def test_non_chronological_rows_raise(tmp_path):
     body = "2026-01-02T00:00:00,10,11,9,10,5\n2026-01-01T00:00:00,10,11,9,10,5\n"
     with pytest.raises(CorruptedMarketDataException, match="chronologicznie"):
         list(CsvDataFeed(write(tmp_path, body)))
+
+
+def test_file_with_bom_is_loaded(tmp_path):
+    path = tmp_path / "excel.csv"
+    path.write_text(HEADER + "2026-01-01T00:00:00,10,11,9,10,5\n", encoding="utf-8-sig")
+    assert len(list(CsvDataFeed(path))) == 1
+
+
+def test_wrong_encoding_raises(tmp_path):
+    path = tmp_path / "cp1250.csv"
+    path.write_bytes(HEADER.encode("utf-8") + "żółw,10,11,9,10,5\n".encode("cp1250"))
+    with pytest.raises(CorruptedMarketDataException, match="UTF-8"):
+        list(CsvDataFeed(path))
+
+
+def test_directory_instead_of_file_raises(tmp_path):
+    with pytest.raises(CorruptedMarketDataException, match="Nie można otworzyć"):
+        list(CsvDataFeed(tmp_path))
+
+
+def test_mixed_timezones_raise_with_line_number(tmp_path):
+    body = "2026-01-01T00:00:00,10,11,9,10,5\n2026-01-02T00:00:00+00:00,10,11,9,10,5\n"
+    with pytest.raises(CorruptedMarketDataException, match="Linia 3.*stref"):
+        list(CsvDataFeed(write(tmp_path, body)))
